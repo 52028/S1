@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>艾宾浩斯复习计划表</title>
+<style>
+  :root{
+    --blue-900:#1e3a8a;
+    --blue-700:#2563c9;
+    --blue-500:#3b82f6;
+    --blue-300:#93c5fd;
+    --blue-100:#dbeafe;
+    --blue-50:#eff6ff;
+    --white:#ffffff;
+    --gray-300:#d7e0ee;
+    --gray-500:#64748b;
+    --text:#1f2d3d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:linear-gradient(180deg,#f4f8ff 0%,#ffffff 40%);
+    color:var(--text);
+    min-height:100vh;
+    padding:24px 18px 60px;
+  }
+  .wrap{max-width:1200px;margin:0 auto;}
+  header.top{
+    display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+    gap:14px;margin-bottom:18px;
+  }
+  header.top h1{
+    font-size:24px;color:var(--blue-900);letter-spacing:1px;
+    display:flex;align-items:center;gap:10px;
+  }
+  header.top h1 .logo{
+    width:32px;height:32px;border-radius:50%;object-fit:cover;
+    border:2px solid var(--blue-100);flex-shrink:0;
+  }
+  header.top .today{
+    background:var(--white);border:1px solid var(--blue-100);
+    border-radius:12px;padding:10px 16px;color:var(--blue-700);font-size:14px;
+    box-shadow:0 2px 8px rgba(37,99,201,.08);
+  }
+  header.top .today b{font-size:18px;margin-left:6px;}
+
+  .summary{
+    display:flex;flex-wrap:wrap;gap:14px;margin-bottom:18px;
+  }
+  .card{
+    flex:1;min-width:180px;background:var(--white);
+    border:1px solid var(--blue-100);border-radius:14px;padding:16px 18px;
+    box-shadow:0 2px 10px rgba(37,99,201,.07);
+  }
+  .card .num{font-size:26px;font-weight:700;color:var(--blue-700);}
+  .card .label{font-size:13px;color:var(--gray-500);margin-top:4px;}
+
+  .today-list{
+    background:var(--white);border:1px solid var(--blue-100);border-radius:14px;
+    padding:16px 18px;margin-bottom:20px;
+  }
+  .today-list h2{font-size:15px;color:var(--blue-900);margin-bottom:10px;}
+  .today-list ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px;}
+  .today-list li{
+    background:var(--blue-50);border:1px solid var(--blue-300);
+    color:var(--blue-700);border-radius:10px;padding:6px 12px;font-size:13px;
+  }
+  .today-list li.done{background:var(--blue-100);text-decoration:line-through;color:var(--gray-500);}
+  .today-list .empty{color:var(--gray-500);font-size:13px;}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;align-items:center;}
+  button.btn{
+    border:none;border-radius:10px;padding:10px 16px;font-size:14px;cursor:pointer;
+    background:var(--blue-700);color:#fff;transition:background .15s;
+  }
+  button.btn:hover{background:var(--blue-900);}
+  button.btn.ghost{background:var(--white);color:var(--blue-700);border:1px solid var(--blue-300);}
+  button.btn.ghost:hover{background:var(--blue-50);}
+  .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--gray-500);margin-left:auto;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:16px;height:16px;border-radius:5px;display:inline-block;border:1px solid var(--gray-300);}
+  .swatch.due{background:var(--blue-300);}
+  .swatch.done{background:var(--blue-700);}
+  .swatch.late{background:#fde8e8;border-color:#f5b5b5;}
+
+  .table-scroll{overflow-x:auto;background:var(--white);border:1px solid var(--blue-100);border-radius:14px;box-shadow:0 2px 10px rgba(37,99,201,.07);}
+  table{border-collapse:collapse;width:100%;min-width:980px;}
+  thead th{
+    background:var(--blue-50);color:var(--blue-900);font-size:13px;
+    padding:12px 8px;border-bottom:1px solid var(--blue-100);white-space:nowrap;
+  }
+  thead th .offset{display:block;font-size:11px;color:var(--gray-500);font-weight:400;margin-top:2px;}
+  tbody td{padding:8px;border-bottom:1px solid var(--blue-50);text-align:center;vertical-align:middle;}
+  tbody tr:last-child td{border-bottom:none;}
+  input[type="date"],input[type="text"]{
+    width:100%;border:1px solid var(--gray-300);border-radius:8px;padding:8px 10px;
+    font-size:13px;color:var(--text);background:var(--white);outline:none;
+  }
+  input[type="text"]{min-width:140px;}
+  input[type="date"]:focus,input[type="text"]:focus{border-color:var(--blue-500);}
+  tbody tr{transition:background .15s;}
+  tbody tr:hover{background:var(--blue-50);}
+  tbody tr.row-flash{background:var(--blue-100);animation:flash 1.2s ease;}
+  @keyframes flash{0%{background:var(--blue-300);}100%{background:transparent;}}
+  .cell{
+    width:96px;height:56px;border-radius:10px;cursor:pointer;
+    border:1.5px solid var(--gray-300);background:var(--white);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    transition:all .15s;font-size:13px;color:var(--text);
+  }
+  .cell small{font-size:10px;color:var(--gray-500);}
+  .cell:hover{transform:translateY(-1px);box-shadow:0 3px 8px rgba(37,99,201,.15);}
+  .cell.due{background:var(--blue-300);border-color:var(--blue-500);color:var(--blue-900);}
+  .cell.due small{color:var(--blue-700);}
+  .cell.late{background:#fdecec;border-color:#f2a6a6;color:#9b2c2c;}
+  .cell.late small{color:#b05050;}
+  .cell.done{background:var(--blue-700);border-color:var(--blue-900);color:#fff;}
+  .cell.done small{color:#dbeafe;}
+  .cell.empty{background:var(--blue-50);color:var(--gray-300);cursor:default;border-style:dashed;}
+  .del{
+    background:none;border:none;color:var(--gray-500);cursor:pointer;
+    padding:8px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;
+    transition:background .15s,color .15s;
+  }
+  .del svg{width:18px;height:18px;display:block;}
+  .del:hover{color:#dc2626;background:#fdecec;}
+  .today-list li{cursor:pointer;transition:background .15s;}
+  .today-list li:hover{background:var(--blue-100);}
+  .empty-row td{padding:26px 12px;color:var(--gray-500);font-size:13px;}
+  .hidden{display:none !important;}
+
+  /* ===== 手机端适配 ===== */
+  @media (max-width: 640px){
+    body{padding:14px 10px 50px;}
+    header.top h1{font-size:19px;gap:8px;}
+    header.top h1 .logo{width:26px;height:26px;}
+    header.top .today{font-size:12px;padding:8px 12px;}
+    .card{min-width:100px;padding:12px;}
+    .card .num{font-size:20px;}
+    .toolbar{gap:8px;}
+    button.btn{padding:9px 12px;font-size:13px;}
+    .legend{width:100%;margin-left:0;gap:10px;}
+    table{min-width:860px;}
+    .cell{width:84px;height:52px;font-size:12px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1><img class="logo" src="data:image/jpeg;base64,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" alt="吉祥物">艾宾浩斯复习计划表</h1>
+    <div class="today">今天是<b id="todayLabel"></b></div>
+  </header>
+
+  <section class="summary">
+    <div class="card"><div class="num" id="statTotal">0</div><div class="label">已录入学习条目</div></div>
+    <div class="card"><div class="num" id="statDue">0</div><div class="label">今日待复习</div></div>
+    <div class="card"><div class="num" id="statDone">0</div><div class="label">累计完成复习次数</div></div>
+  </section>
+
+  <section class="today-list">
+    <h2>🔔 今日复习清单</h2>
+    <ul id="todayList"></ul>
+  </section>
+
+  <div class="toolbar">
+    <button class="btn" id="addRow">＋ 新增一条学习记录</button>
+    <button class="btn ghost" id="clearAll">清空全部数据</button>
+    <div class="legend">
+      <span><i class="swatch"></i>未到期</span>
+      <span><i class="swatch due"></i>今日到期</span>
+      <span><i class="swatch late"></i>逾期未复习</span>
+      <span><i class="swatch done"></i>已完成</span>
+    </div>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:50px;">#</th>
+          <th>学习日期</th>
+          <th><span>复习 1</span><span class="offset">第 1 天</span></th>
+          <th><span>复习 2</span><span class="offset">第 2 天</span></th>
+          <th><span>复习 3</span><span class="offset">第 4 天</span></th>
+          <th><span>复习 4</span><span class="offset">第 7 天</span></th>
+          <th><span>复习 5</span><span class="offset">第 15 天</span></th>
+          <th><span>复习 6</span><span class="offset">第 30 天</span></th>
+          <th style="width:50px;"></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+// ===== 配置 =====
+const OFFSETS = [1, 2, 4, 7, 15, 30]; // 艾宾浩斯复习间隔（天）
+const STORAGE_KEY = "ebbinghaus_plan_v1";
+
+// ===== 工具 =====
+function fmtDate(d){
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"), day=String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${day}`;
+}
+function parseDate(str){
+  if(!str) return null;
+  const [y,m,d]=str.split("-").map(Number);
+  if(!y||!m||!d) return null;
+  return new Date(y,m-1,d);
+}
+function addDays(date, n){
+  const d=new Date(date); d.setDate(d.getDate()+n); return d;
+}
+function dayDiff(a,b){
+  // a - b 的天数（按自然日）：a 晚于 b 为正，等于为 0，早于为负
+  const ua=Date.UTC(a.getFullYear(),a.getMonth(),a.getDate());
+  const ub=Date.UTC(b.getFullYear(),b.getMonth(),b.getDate());
+  return Math.round((ua-ub)/86400000);
+}
+function short(str){
+  if(!str) return "--";
+  const [,m,d]=str.split("-");
+  return `${m}/${d}`;
+}
+
+// ===== 状态 =====
+let rows = [];
+try{
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw) rows = JSON.parse(raw) || [];
+}catch(e){ rows = []; }
+
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+}
+
+function today(){ return new Date(); }
+
+// ===== 渲染 =====
+const tbody = document.getElementById("tbody");
+
+let focusNewRow = false; // 新增条目后聚焦其日期输入框
+
+const TRASH_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>`;
+
+function render(){
+  tbody.innerHTML = "";
+  const t = today();
+
+  if(rows.length === 0){
+    const tr = document.createElement("tr");
+    tr.className = "empty-row";
+    tr.innerHTML = `<td colspan="9">暂无记录，点上方「新增一条学习记录」开始安排复习。</td>`;
+    tbody.appendChild(tr);
+    renderSummary(t);
+    return;
+  }
+
+  rows.forEach((row, idx) => {
+    const tr = document.createElement("tr");
+    tr.id = `row-${idx}`;
+
+    // 序号
+    const tdIdx = document.createElement("td");
+    tdIdx.textContent = idx+1;
+    tr.appendChild(tdIdx);
+
+    // 学习日期
+    const tdDate = document.createElement("td");
+    const dateInput = document.createElement("input");
+    dateInput.type = "date";
+    dateInput.value = row.date || "";
+    dateInput.onchange = () => { row.date = dateInput.value; row.done = row.done || {}; save(); render(); };
+    tdDate.appendChild(dateInput);
+    tr.appendChild(tdDate);
+
+    // 复习格子
+    const learnDate = parseDate(row.date);
+    OFFSETS.forEach((off, k) => {
+      const td = document.createElement("td");
+      if(!learnDate){
+        const cell = document.createElement("div");
+        cell.className = "cell empty";
+        cell.innerHTML = `<span>--</span><small>第${off}天</small>`;
+        td.appendChild(cell);
+      }else{
+        const reviewDate = addDays(learnDate, off);
+        const cell = document.createElement("div");
+        paintCell(cell, row, k, off, reviewDate, t);
+        cell.onclick = () => {
+          row.done = row.done || {};
+          row.done[k] = !row.done[k];
+          save();
+          paintCell(cell, row, k, off, reviewDate, today());
+          renderSummary(today());
+        };
+        td.appendChild(cell);
+      }
+      tr.appendChild(td);
+    });
+
+    // 删除（图标按钮）
+    const tdDel = document.createElement("td");
+    const del = document.createElement("button");
+    del.className = "del";
+    del.title = "删除该条";
+    del.innerHTML = TRASH_SVG;
+    del.onclick = () => { if(confirm("确定删除这条记录吗？")){ rows.splice(idx,1); save(); render(); } };
+    tdDel.appendChild(del);
+    tr.appendChild(tdDel);
+
+    tbody.appendChild(tr);
+
+    if(focusNewRow && idx === rows.length - 1){
+      dateInput.focus();
+      dateInput.scrollIntoView({block:"nearest"});
+    }
+  });
+
+  focusNewRow = false;
+  renderSummary(t);
+}
+
+// 刷新单个复习格子的状态（不重建整行，避免背景闪动）
+function paintCell(cell, row, k, off, reviewDate, t){
+  const isDone = !!(row.done && row.done[k]);
+  const diff = dayDiff(reviewDate, t);
+  let cls = "";
+  if(isDone) cls = "done";
+  else if(diff < 0) cls = "late";
+  else if(diff === 0) cls = "due";
+  let sub = `第${off}天`;
+  if(cls === "late") sub = "已逾期";
+  else if(cls === "due") sub = "今天";
+  if(isDone) sub = "已完成";
+  cell.className = "cell " + cls;
+  cell.innerHTML = `<span>${short(fmtDate(reviewDate))}</span><small>${sub}</small>`;
+  cell.title = isDone ? "点击取消完成" : "点击标记完成";
+}
+
+// 点击今日清单：定位并高亮对应行
+function locateRow(idx){
+  const tr = document.getElementById(`row-${idx}`);
+  if(!tr) return;
+  tr.classList.add("row-flash");
+  tr.scrollIntoView({block:"center", behavior:"smooth"});
+  setTimeout(() => tr.classList.remove("row-flash"), 1300);
+}
+
+function renderSummary(t){
+  let dueCount = 0, doneCount = 0, dueItems = [];
+
+  rows.forEach((row, idx) => {
+    const learnDate = parseDate(row.date);
+    if(!learnDate) return;
+    OFFSETS.forEach((off, k) => {
+      const reviewDate = addDays(learnDate, off);
+      const isDone = !!(row.done && row.done[k]);
+      if(isDone){ doneCount++; return; }
+      const diff = dayDiff(reviewDate, t);
+      if(diff <= 0){
+        dueCount++;
+        dueItems.push({
+          rowIdx: idx,
+          label: `第 ${idx+1} 条`,
+          off, reviewStr: fmtDate(reviewDate),
+          late: diff < 0
+        });
+      }
+    });
+  });
+
+  document.getElementById("statTotal").textContent = rows.length;
+  document.getElementById("statDue").textContent = dueCount;
+  document.getElementById("statDone").textContent = doneCount;
+
+  const ul = document.getElementById("todayList");
+  ul.innerHTML = "";
+  if(dueItems.length === 0){
+    ul.innerHTML = `<li class="empty">🎉 今天没有需要复习的内容，继续保持！</li>`;
+  }else{
+    dueItems.forEach(it => {
+      const li = document.createElement("li");
+      li.textContent = `${it.label}（第${it.off}天 · ${short(it.reviewStr)}${it.late ? " · 逾期" : ""}）`;
+      li.onclick = () => locateRow(it.rowIdx);
+      ul.appendChild(li);
+    });
+  }
+}
+
+// ===== 顶部日期 =====
+(function(){
+  const t = today();
+  const week = ["日","一","二","三","四","五","六"][t.getDay()];
+  document.getElementById("todayLabel").textContent = `${t.getFullYear()} 年 ${t.getMonth()+1} 月 ${t.getDate()} 日 · 周${week}`;
+})();
+
+// ===== 按钮 =====
+document.getElementById("addRow").onclick = () => {
+  rows.push({ date: fmtDate(today()), done: {} });
+  focusNewRow = true;
+  save(); render();
+};
+document.getElementById("clearAll").onclick = () => {
+  if(confirm("确定清空全部学习记录和复习状态吗？此操作不可恢复。")){
+    rows = []; save(); render();
+  }
+};
+
+render();
+</script>
+</body>
+</html>
